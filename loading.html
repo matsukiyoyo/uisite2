@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>ローディング中</title>
+  <link rel="stylesheet" href="uistart.css">
+  
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    #message {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      color: #333;
+      gap: 10px;
+    }
+    .progress-bar {
+      width: 300px;
+      height: 20px;
+      background-color: #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0;
+      background-color: #007bff;
+      border-radius: 10px 0 0 10px;
+      transition: width 0.1s linear;
+    }
+    .progress-text {
+      margin-top: 5px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+    #remainingTime {
+      margin-top: 10px;
+      font-size: 1.2rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div id="message">
+    Loading...
+    <div class="progress-bar">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0%</div>
+    <div id="remainingTime">
+      残り時間: <span id="remainingSeconds">8</span> 秒
+    </div>
+  </div>
+
+  <script>
+    const intervalTime = 50; // 更新間隔(ms)
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const remainingSecondsElem = document.getElementById('remainingSeconds'); // 取得
+
+    let elapsed = 0;
+    let paused = false;
+    let pauseStart = 0;
+
+    const firstDuration = 3000;   // 最初の3秒で進む
+    const pauseDuration = 2000;   // 2秒停止
+    const secondDuration = 5000;  // 停止後3秒で最後まで進む
+
+    let phase = 'first'; // 'first', 'pause', 'second'
+
+    const interval = setInterval(() => {
+      if (phase === 'pause') {
+        // 停止中の残り時間をリアルタイム更新
+        const remainingPause = Math.max(0, Math.ceil((pauseDuration - (performance.now() - pauseStart)) / 1000));
+        remainingSecondsElem.textContent = remainingPause;
+
+        if (performance.now() - pauseStart >= pauseDuration) {
+          phase = 'second';
+          elapsed = 0;
+          progressFill.style.transitionDuration = '0.1s'; // 再開時速さ戻す
+        }
+        return;
+      }
+
+      elapsed += intervalTime;
+      let percent;
+      let remainingTimeSec;
+
+      if (phase === 'first') {
+        percent = Math.min((elapsed / firstDuration) * 50, 50);
+        // 一時停止時間と後半時間を含めた全体の残り秒数
+        remainingTimeSec = Math.max(0, Math.ceil((firstDuration - elapsed) / 1000)) + Math.ceil(pauseDuration / 1000) + Math.ceil(secondDuration / 1000);
+
+        if (elapsed >= firstDuration) {
+          phase = 'pause';
+          pauseStart = performance.now();
+          progressFill.style.transitionDuration = '0s'; // 停止中はアニメーション遅延なく停止
+        }
+      } else if (phase === 'second') {
+        percent = 50 + Math.min((elapsed / secondDuration) * 50, 50);
+        remainingTimeSec = Math.max(0, Math.ceil((secondDuration - elapsed) / 1000));
+      }
+
+      progressFill.style.width = percent + '%';
+      progressText.textContent = Math.floor(percent) + '%';
+      remainingSecondsElem.textContent = remainingTimeSec;
+
+      if (phase === 'second' && elapsed >= secondDuration) {
+        clearInterval(interval);
+        location.href = 'inputsub2.html';
+      }
+    }, intervalTime);
+  </script>
+</body>
+</html>

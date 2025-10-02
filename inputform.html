@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="uistart2.css" />
+    <title>個人情報入力ページ</title>
+    <style>
+        .center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #name, #furigana, #email_local, #email_domain, #other_domain, #birthYear, #birthDayOfYear {
+            text-align: center;
+            width: 220px;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        .error {
+            color: red;
+            margin-top: 8px;
+            font-size: 14px;
+            min-height: 18px;
+        }
+        #other_domain_row {
+            display: none;
+        }
+        .age-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0 20px;
+            font-size: 20px;
+            user-select: none;
+        }
+        .age-selector button {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            border: 1px solid #888;
+            background-color: white;
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+        .age-selector button:hover {
+            background-color: #eee;
+        }
+        #ageDisplay {
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .slider-container {
+            width: 220px;
+            margin-bottom: 20px;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            width: 220px;
+            margin-top: -10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>個人情報入力</h1>
+    <h2>実際の個人情報は入力しないでください</h2>
+
+    <form
+        id="infoForm"
+        class="center"
+        action="validation.html"
+        method="post"
+        onsubmit="return validateForm();"
+    >
+        <label for="name">名前：</label>
+        <input type="text" id="name" name="name" />
+        <div id="nameError" class="error"></div>
+
+        <label for="furigana">フリガナ：</label>
+        <input type="text" id="furigana" name="furigana" />
+        <div id="furiganaError" class="error"></div>
+
+        <label for="email_local">メールアドレス：</label>
+        <div style="display: flex; align-items: center;">
+            <input
+                type="text"
+                id="email_local"
+                name="email_local"
+                style="width: 120px"
+            />
+            @
+            <select id="email_domain" name="email_domain" style="margin-left: 10px">
+                <option value="vodafone.ne.jp">vodafone.ne.jp</option>
+                <option value="ezweb.ne.jp">ezweb.ne.jp</option>
+                <option value="j-phone.ne.jp">j-phone.ne.jp</option>
+                <option value="other">その他</option>
+            </select>
+        </div>
+        <div id="emailError" class="error"></div>
+
+        <div id="other_domain_row">
+            <label for="other_domain">＠以降（その他のドメイン）：</label>
+            <input type="text" id="other_domain" name="other_domain" />
+        </div>
+
+        <label>年齢：</label>
+        <div class="age-selector">
+            <button type="button" id="ageDecrement" aria-label="年齢を減らす">
+                ←
+            </button>
+            <div id="ageDisplay" aria-live="polite" aria-atomic="true">1</div>
+            <button type="button" id="ageIncrement" aria-label="年齢を増やす">
+                →
+            </button>
+        </div>
+        <input type="hidden" id="age" name="age" value="1" />
+
+        <label for="birthYear">生年月日・年：</label>
+        <select id="birthYear" name="birthYear"></select>
+
+        <label for="birthDayOfYear" style="margin-top: 20px;">生年月日・月日:</label>
+        <div class="slider-container">
+            <input 
+                type="range" 
+                id="birthDayOfYear" 
+                name="birthDayOfYear" 
+                min="1" 
+                max="365" 
+                value="1" 
+            />
+            <div class="slider-label">
+                <span>1月1日</span>
+                
+            </div>
+            <div>選択中の生年月日: <span id="selectedMonthDay">1月1日</span></div>
+        </div>
+
+        <button type="submit">送信</button>
+    </form>
+
+    <script>
+        
+        // 年プルダウンの初期化
+        // 年プルダウンの初期化
+        const birthYearSelect = document.getElementById("birthYear");
+        const currentYear = new Date().getFullYear();
+        for (let y = 1; y <= currentYear; y++) {
+            const option = document.createElement("option");
+            option.value = y;
+            option.textContent = y + "年";
+            birthYearSelect.appendChild(option);
+        }
+        birthYearSelect.value = 1; // デフォルト値を 1 に設定
+
+
+        // 「その他」選択時のみ入力欄表示
+        document
+            .getElementById("email_domain")
+            .addEventListener("change", function () {
+                if (this.value === "other") {
+                    document.getElementById("other_domain_row").style.display = "block";
+                } else {
+                    document.getElementById("other_domain_row").style.display = "none";
+                    document.getElementById("other_domain").value = "";
+                }
+            });
+
+        // 年齢選択インタラクション
+        const ageDisplay = document.getElementById("ageDisplay");
+        const ageInput = document.getElementById("age");
+        const minAge = 1;
+        const maxAge = 100;
+
+        document.getElementById("ageIncrement").addEventListener("click", () => {
+            let currentAge = parseInt(ageInput.value, 10);
+            if (currentAge < maxAge) {
+                currentAge++;
+                ageInput.value = currentAge;
+                ageDisplay.textContent = currentAge;
+            }
+        });
+
+        document.getElementById("ageDecrement").addEventListener("click", () => {
+            let currentAge = parseInt(ageInput.value, 10);
+            if (currentAge > minAge) {
+                currentAge--;
+                ageInput.value = currentAge;
+                ageDisplay.textContent = currentAge;
+            }
+        });
+
+        // 月日スライダー用 月ごとの日数配列（例: 2025年は非うるう年）
+        const daysInMonths = [31,28,31,30,31,30,31,31,30,31,30,31];
+        const birthDayOfYearSlider = document.getElementById('birthDayOfYear');
+        const selectedMonthDay = document.getElementById('selectedMonthDay');
+
+        // 1～365の日数を月日へ変換
+        function dayOfYearToMonthDay(dayOfYear) {
+            let month = 0;
+            let day = dayOfYear;
+            while (day > daysInMonths[month]) {
+                day -= daysInMonths[month];
+                month++;
+            }
+            return { month: month + 1, day: day };
+        }
+
+        birthDayOfYearSlider.addEventListener('input', () => {
+            const val = parseInt(birthDayOfYearSlider.value, 10);
+            const { month, day } = dayOfYearToMonthDay(val);
+            selectedMonthDay.textContent = `${month}月${day}日`;
+        });
+
+        // 初期表示
+        birthDayOfYearSlider.dispatchEvent(new Event('input'));
+
+        // バリデーション
+        function validateForm() {
+            let valid = true;
+
+            // 名前
+            const nameInput = document.getElementById("name").value.trim();
+            const nameErrorDiv = document.getElementById("nameError");
+            if (!nameInput.includes(" ")) {
+                nameErrorDiv.textContent = "名字と名前の間には全角スペース（空白）を入れてください。";
+                valid = false;
+            } else {
+                nameErrorDiv.textContent = "";
+            }
+
+            // フリガナ
+            const furiganaInput = document.getElementById("furigana").value.trim();
+            const furiganaErrorDiv = document.getElementById("furiganaError");
+            const hankakuKanaRegex = /^[\uFF65-\uFF9F]+　[\uFF65-\uFF9F]+$/;
+            if (!furiganaInput.includes("　")) {
+                furiganaErrorDiv.textContent = "名字と名前の間には全角スペース（空白）を入れてください。";
+                valid = false;
+            } else if (!hankakuKanaRegex.test(furiganaInput)) {
+                furiganaErrorDiv.textContent = "振り仮名は半角カナ、名字と名前の区切りは全角スペースで入力してください。";
+                valid = false;
+            } else {
+                furiganaErrorDiv.textContent = "";
+            }
+
+            // メールアドレス
+            const emailLocal = document.getElementById("email_local").value.trim();
+            const emailDomain = document.getElementById("email_domain").value;
+            const otherDomain = document.getElementById("other_domain").value.trim();
+            const emailErrorDiv = document.getElementById("emailError");
+            if (!emailLocal.match(/^[a-zA-Z0-9._-]+$/)) {
+                emailErrorDiv.textContent = "メールアドレスの＠前は英数字・._-のみ入力できます。";
+                valid = false;
+            } else if (emailDomain === "other" && otherDomain === "") {
+                emailErrorDiv.textContent = "その他を選んだ場合、＠以降を入力してください。";
+                valid = false;
+            } else if (
+                emailDomain === "other" &&
+                !otherDomain.match(/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+            ) {
+                emailErrorDiv.textContent = "その他ドメイン入力が正しい形式（例: example.com）か確認してください。";
+                valid = false;
+            } else {
+                emailErrorDiv.textContent = "";
+            }
+
+            
+
+            // 年齢未選択チェック（初期値があるので基本的に通過）
+            const ageValue = parseInt(ageInput.value, 10);
+            if (isNaN(ageValue) || ageValue < minAge || ageValue > maxAge) {
+                alert("年齢が正しく選択されていません。");
+                valid = false;
+            }
+
+            // 生年月日・年チェック
+            const birthYear = parseInt(document.getElementById("birthYear").value, 10);
+            if (!(birthYear >= 1 && birthYear <= currentYear)) {
+                alert("正しい生まれ年を選択してください。");
+                valid = false;
+            }
+
+            return valid;
+        }
+    </script>
+</body>
+</html>

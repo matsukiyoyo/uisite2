@@ -1,0 +1,83 @@
+/* ベース（ページ全体の雰囲気） */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  line-height: 1.6;
+  margin: 24px;
+}
+
+.btn {
+  background-color: #77aee6;
+  color: rgb(120, 154, 216);
+  padding: 12px 24px;
+  font-size: 9px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.parent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;  /* 左揃え */
+  height: 100vh;
+  padding-left: 30px;      /* 左に60px分の余白 */
+  padding-top: 400px;      /* 上に100px分の余白 */
+}
+
+
+.parent button {
+  margin-bottom: 8px;       /* ボタン間の縦スペース */
+  width: 100px;              /* 任意の幅を指定すると揃いやすい */
+}
+
+.parent button:last-child {
+  margin-bottom: 0;          /* 最後のボタンの下余白を消す */
+}
+
+
+button {
+  display: block;        /* ブロック要素にして縦並び */
+  margin-bottom: 5px;   /* ボタン間の縦スペース（空行のように） */
+}
+
+/* スタート画面の背景変更 */
+body {
+    background-image: url('background-checkered-pattern-cornflowerblue-1200x720.webp');
+    background-size: cover;       /* 画像を画面サイズに合わせて拡大・縮小 */
+    background-repeat: no-repeat; /* 繰り返しをしない */
+    background-position: center;  /* 中央に表示 */
+}
+
+
+h1 {
+  text-align: center;
+  margin-top: 40px;  /* 上への余白 */
+}
+
+h2 {
+  text-align: center;
+  
+}
+
+/* スクロール */
+.scroller-container {
+  width: 85vw;
+  margin: 20px auto 0;
+  overflow: hidden;
+  height: 2em;
+  background: #f7faff;
+  border-radius: 6px;
+}
+.scroller-text {
+  display: inline-block;
+  white-space: nowrap;
+  padding-left: 100%;
+  animation: scroll-text 5s linear infinite;
+  font-size: 1rem;
+  color: #236;
+}
+@keyframes scroll-text {
+  to { transform: translateX(-100%); }
+}
+
+

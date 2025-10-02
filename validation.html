@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>画像認証（模擬・正解判定付）</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 20px auto; text-align: center; }
+    h2 { background-color: #1565c0; color: white; padding: 20px; margin-bottom: 30px; border-radius:5px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .img-select { border: 2px solid transparent; border-radius:6px; cursor:pointer; transition: border-color 0.3s; }
+    .img-select.selected { border-color: #1976d2; box-shadow: 0 0 10px #1976d2; }
+    img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    button { margin-top: 30px; padding: 12px 30px; font-size: 18px; border: none; background-color: #1976d2; color: white; border-radius:6px; cursor: pointer; transition: background-color 0.3s; }
+    button:hover { background-color: #1565c0; }
+  </style>
+</head>
+<body>
+  <h2>自転車の画像をすべて選択してください</h2>
+  <form id="captchaForm">
+    <div class="grid" tabindex="0" aria-label="画像認証の選択肢">
+      <!-- 画像9枚 -->
+      <div class="img-select" tabindex="0" role="checkbox" aria-checked="false" data-index="1"><img src="img1.jpg" alt="画像1"/></div>
+      <div class="img-select" tabindex="1" role="checkbox" aria-checked="false" data-index="2"><img src="img2.jpg" alt="画像2"/></div>
+      <div class="img-select" tabindex="2" role="checkbox" aria-checked="false" data-index="3"><img src="img3.jpg" alt="画像3"/></div>
+      <div class="img-select" tabindex="3" role="checkbox" aria-checked="false" data-index="4"><img src="img4.jpg" alt="画像4"/></div>
+      <div class="img-select" tabindex="4" role="checkbox" aria-checked="false" data-index="5"><img src="img5.jpg" alt="画像5"/></div>
+      <div class="img-select" tabindex="5" role="checkbox" aria-checked="false" data-index="6"><img src="img6.jpg" alt="画像6"/></div>
+      <div class="img-select" tabindex="6" role="checkbox" aria-checked="false" data-index="7"><img src="img7.jpg" alt="画像7"/></div>
+      <div class="img-select" tabindex="7" role="checkbox" aria-checked="false" data-index="8"><img src="img8.jpg" alt="画像8"/></div>
+      <div class="img-select" tabindex="8" role="checkbox" aria-checked="false" data-index="9"><img src="img9.jpg" alt="画像9"/></div>
+    </div>
+    <button type="submit">確認</button>
+  </form>
+
+  <script>
+    const imgContainers = document.querySelectorAll('.img-select');
+    const correctAnswers = ['2', '5', '8']; // ここに正解画像のdata-indexをセット
+
+    imgContainers.forEach(div => {
+      div.addEventListener('click', () => {
+        div.classList.toggle('selected');
+        div.setAttribute('aria-checked', div.classList.contains('selected'));
+      });
+      div.addEventListener('keydown', e => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          div.click();
+        }
+      });
+    });
+
+    document.getElementById('captchaForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const selectedIndices = [...document.querySelectorAll('.img-select.selected')].map(el => el.dataset.index);
+
+      // 選択した画像が正解画像群と完全に一致するか判定
+      const allCorrectSelected = correctAnswers.every(ans => selectedIndices.includes(ans));
+      const noExtraSelected = selectedIndices.every(i => correctAnswers.includes(i));
+
+      if (allCorrectSelected && noExtraSelected) {
+        // 正解なら次のページへ遷移（例）
+        alert('認証成功！次の画面に進みます。');
+        location.href = 'nextpage.html'; // 遷移先を適宜変更
+      } else {
+        alert('正しい画像をすべて選択してください。');
+      }
+    });
+  </script>
+</body>
+</html>
